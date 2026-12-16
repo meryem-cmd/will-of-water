@@ -71,10 +71,13 @@ public class MetaballRender2D : ScriptableRendererFeature
             CommandBuffer cmd = CommandBufferPool.Get(profilerTag);
 
             if(isFirstRender)
-            {
-                isFirstRender = false;
-                cmd.SetGlobalVectorArray("_MetaballData", new Vector4[1000]);
-            }
+{
+    isFirstRender = false;
+    CommandBuffer init = CommandBufferPool.Get("MetaballInit");
+    init.SetGlobalVectorArray("_MetaballData", new Vector4[1000]);
+    context.ExecuteCommandBuffer(init);
+    CommandBufferPool.Release(init);
+}
 
             List<Metaball2D> metaballs = MetaballSystem2D.Get();
             List<Vector4> metaballData = new List<Vector4>(metaballs.Count);

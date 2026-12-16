@@ -24,13 +24,15 @@ public static class GameMode
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
-    // sceneLoaded runs after Awake but before Start, so TransformMovement.Start picks up the new values.
     static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         if (scene.name != "Main")
             return;
+
+        // TEST: Dune code band kiya hua hai
         new GameObject("Dune World").AddComponent<DuneWorld>();
         new GameObject("Dune In-Game").AddComponent<DuneInGame>();
+
         if (Mathf.Approximately(SpeedMultiplier, 1f))
             return;
         foreach (TransformMovement t in Object.FindObjectsOfType<TransformMovement>())
@@ -41,4 +43,3 @@ public static class GameMode
         }
     }
 }
-
