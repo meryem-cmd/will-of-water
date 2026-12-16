@@ -11,6 +11,8 @@ using UnityEngine.UI;
 public class DuneMenu : MonoBehaviour
 {
     public string gameScene = "Main";
+    [Tooltip("Optional menu music. If empty, the script looks for Assets/Resources/menu_music.")]
+    public AudioClip soundtrack;
     public string gameTitle = "W I L L   O F   W A T E R";
     public string tagline = "A SINGLE DROP CROSSING THE DEEP DESERT";
 
@@ -42,7 +44,7 @@ public class DuneMenu : MonoBehaviour
     GameObject modesPanel, settingsPanel, controlsPanel, openPanel;
     Btn hovered; int sel; Sld dragging; bool busy;
     float musicVol = 0.7f, sfxVol = 0.8f; bool sandOn = true, shakeOn = true;
-    AudioSource musicSrc, windSrc, sfxSrc;
+    AudioSource musicSrc, windSrc, sfxSrc, trackSrc;
     AudioClip clickClip, hoverClip, rumbleClip, goClip;
     float t0;
 
@@ -108,10 +110,17 @@ public class DuneMenu : MonoBehaviour
         });
 
         musicSrc = NewSrc(drone, true); windSrc = NewSrc(wind, true); sfxSrc = gameObject.AddComponent<AudioSource>(); sfxSrc.playOnAwake = false;
+        if (soundtrack == null) soundtrack = Resources.Load<AudioClip>("menu_music");
+        if (soundtrack != null) trackSrc = NewSrc(soundtrack, true);
         ApplyVolumes();
     }
     AudioSource NewSrc(AudioClip c, bool loop) { AudioSource a = gameObject.AddComponent<AudioSource>(); a.clip = c; a.loop = loop; a.playOnAwake = false; a.Play(); return a; }
-    void ApplyVolumes() { musicSrc.volume = musicVol * 0.6f; windSrc.volume = musicVol * 0.5f; }
+    void ApplyVolumes()
+    {
+        float bed = trackSrc != null ? 0.25f : 1f;   // generated drone and wind sit quietly under a real soundtrack
+        musicSrc.volume = musicVol * 0.6f * bed; windSrc.volume = musicVol * 0.5f * bed;
+        if (trackSrc != null) trackSrc.volume = musicVol * 0.9f;
+    }
     void Sfx(AudioClip c, float v = 1f) { sfxSrc.PlayOneShot(c, sfxVol * v); }
 
     // ---------- Art helpers ----------
@@ -309,7 +318,7 @@ public class DuneMenu : MonoBehaviour
     {
         busy = true; Sfx(rumbleClip, 1.2f); StartCoroutine(Shake(2.6f, 24f));
         playOverlay.gameObject.SetActive(true); playOverlayText.text = "";
-        for (float t = 0; t < 1f; t += Time.deltaTime) { playOverlay.color = new Color(0, 0, 0, t); yield return null; }
+        for (float t = 0; t < 1f; t += Time.deltaTime) { playOverlay.color = new Color(0, 0, 0, t); if (trackSrc != null) trackSrc.volume = musicVol * 0.9f * (1f - t); yield return null; }
         playOverlay.color = Color.black;
         string[] steps = { "THE SAND IS MOVING", "MODE: " + GameMode.Name.ToUpper(), "3", "2", "1", "GO" };
         for (int i = 0; i < steps.Length; i++)
